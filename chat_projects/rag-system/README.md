@@ -91,8 +91,6 @@ Sistem ini adalah MVP (*Minimum Viable Product*). Untuk deployment ke production
     *   Saat ini kode cukup flat. Perlu dipisah menggunakan *Clean Architecture* (Service, Repository, UseCase Layer) agar lebih testable dan maintainable.
 2.  **Logging & Monitoring**:
     *   Log saat ini hanya ke file lokal. Perlu integrasi ke sistem monitoring terpusat (seperti ELK Stack atau Loki) dan *Tracing* (OpenTelemetry) untuk melacak performa tiap request.
-3.  **API Versioning & Standard**:
-    *   Endpoint perlu dirapikan dengan versioning jelas (misal `/api/v1/...`) dan standarisasi error response (RFC 7807) agar mudah dikonsumsi frontend/mobile apps.
 4.  **Decoupling Model & Database**:
     *   Logic Qdrant dan OpenAI perlu dipisah menggunakan *Dependency Injection*. Ini memungkinkan kita mengganti Vector DB (misal ke Pinecone) atau LLM (ke Claude/Llama) tanpa membongkar logic utama.
 5.  **Prompt Management**:

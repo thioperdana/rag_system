@@ -1,12 +1,12 @@
 from contextlib import asynccontextmanager
+import time
 
-from fastapi import FastAPI, UploadFile, File, HTTPException
-from pydantic import BaseModel
+from fastapi import FastAPI
+from qdrant_client.http.exceptions import ResponseHandlingException
 
 from app.logger import setup_logging, get_logger
-from app.qdrant_db import init_collection, check_doc_exists, save_chunks
-from app.pdf_utils import get_file_hash, extract_text, create_chunks
-from app.rag import get_embeddings_batch, ask
+from app.qdrant_db import init_collection
+from app.api.v1.api import api_router
 
 logger = get_logger(__name__)
 
@@ -15,9 +15,6 @@ logger = get_logger(__name__)
 async def lifespan(app: FastAPI):
     setup_logging()
     logger.info("Starting RAG API...")
-    
-    import time
-    from qdrant_client.http.exceptions import ResponseHandlingException
     
     max_retries = 10
     for i in range(max_retries):
@@ -41,102 +38,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# === Request/Response Models ===
-
-class AskRequest(BaseModel):
-    question: str
-    top_k: int = 5
-
-class AskResponse(BaseModel):
-    answer: str
-    sources: list
-    retrieval_ms: float
-    generation_ms: float
-
-# === Endpoints ===
-
 @app.get("/")
 def health():
     return {"status": "ok"}
 
-@app.post("/documents")
-async def upload_documents(files: list[UploadFile] = File(...)):
-    """Upload dan index dokumen PDF"""
-    results = []
-
-    for file in files:
-        # Validasi tipe file
-        if not file.filename.lower().endswith(".pdf"):
-            results.append(
-                {
-                    "filename": file.filename,
-                    "status": "error",
-                    "message": "Bukan file PDF",
-                }
-            )
-            continue
-
-        try:
-            content = await file.read()
-
-            # Cek hash untuk idempotency
-            doc_hash = get_file_hash(content)
-
-            if check_doc_exists(doc_hash):
-                results.append(
-                    {
-                        "filename": file.filename,
-                        "status": "skipped",
-                        "message": "Dokumen sudah pernah diupload",
-                    }
-                )
-                continue
-
-            # Proses PDF
-            pages = extract_text(content)
-            if not pages:
-                results.append(
-                    {
-                        "filename": file.filename,
-                        "status": "error",
-                        "message": "Tidak bisa ekstrak teks dari PDF",
-                    }
-                )
-                continue
-
-            # Buat chunks
-            chunks = create_chunks(pages, doc_hash, file.filename)
-
-            # Generate embeddings
-            texts = [c["text"] for c in chunks]
-            vectors = get_embeddings_batch(texts)
-
-            # Simpan ke Qdrant
-            save_chunks(chunks, vectors)
-
-            results.append(
-                {
-                    "filename": file.filename,
-                    "status": "indexed",
-                    "chunks": len(chunks),
-                    "document_id": doc_hash[:12] + "...",
-                }
-            )
-
-        except Exception as e:
-            logger.error(f"Error processing {file.filename}: {e}")
-            results.append(
-                {"filename": file.filename, "status": "error", "message": str(e)}
-            )
-
-    return {"results": results}
-
-
-@app.post("/ask", response_model=AskResponse)
-def ask_question(req: AskRequest):
-    """Tanya jawab berdasarkan dokumen yang sudah diupload"""
-    if not req.question.strip():
-        raise HTTPException(400, "Pertanyaan tidak boleh kosong")
-
-    result = ask(req.question, req.top_k)
-    return result
+app.include_router(api_router, prefix="/api/v1")
