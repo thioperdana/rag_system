@@ -2,11 +2,11 @@ from contextlib import asynccontextmanager
 import time
 
 from fastapi import FastAPI
-from qdrant_client.http.exceptions import ResponseHandlingException
 
-from app.logger import setup_logging, get_logger
-from app.qdrant_db import init_collection
+from app.core.logging import setup_logging, get_logger
+from app.db.qdrant import init_collection
 from app.api.v1.api import api_router
+from app.middleware.logging import RequestLoggingMiddleware
 
 logger = get_logger(__name__)
 
@@ -38,8 +38,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Add middleware
+app.add_middleware(RequestLoggingMiddleware)
+
 @app.get("/")
 def health():
     return {"status": "ok"}
 
+# API v1 routes
 app.include_router(api_router, prefix="/api/v1")
+
+# Backward compatibility routes (tanpa prefix /api/v1)
+app.include_router(api_router)

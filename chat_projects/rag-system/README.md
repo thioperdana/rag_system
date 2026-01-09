@@ -75,7 +75,7 @@ Gunakan opsi ini jika ingin edit kode tanpa rebuild docker terus-menerus.
 
 ## 3. Trade-off & Asumsi Desain
 
-Karena keterbatasan waktu development (simulasi 8-10 jam), diambil beberapa keputusan teknis:
+Karena keterbatasan waktu development, diambil beberapa keputusan teknis:
 
 *   **Structure Flat**: Kode disatukan dalam folder `app/` tanpa lapisan abstraksi berlebihan (seperti Clean Architecture) agar mudah dibaca dan di-debug oleh pemula.
 *   **Naive RAG**: Menggunakan strategi RAG dasar (Chunking -> Embedding -> Search). Belum menerapkan teknik advance seperti *Re-ranking* atau *Hybrid Search* demi kesederhanaan.
@@ -91,11 +91,11 @@ Sistem ini adalah MVP (*Minimum Viable Product*). Untuk deployment ke production
     *   Saat ini kode cukup flat. Perlu dipisah menggunakan *Clean Architecture* (Service, Repository, UseCase Layer) agar lebih testable dan maintainable.
 2.  **Logging & Monitoring**:
     *   Log saat ini hanya ke file lokal. Perlu integrasi ke sistem monitoring terpusat (seperti ELK Stack atau Loki) dan *Tracing* (OpenTelemetry) untuk melacak performa tiap request.
-4.  **Decoupling Model & Database**:
+3.  **Decoupling Model & Database**:
     *   Logic Qdrant dan OpenAI perlu dipisah menggunakan *Dependency Injection*. Ini memungkinkan kita mengganti Vector DB (misal ke Pinecone) atau LLM (ke Claude/Llama) tanpa membongkar logic utama.
-5.  **Prompt Management**:
+4.  **Prompt Management**:
     *   Prompt sebaiknya tidak di-hardcode. Gunakan *Prompt Registry* atau simpan di file konfigurasi (YAML/Database) agar Tim Product/Bisnis bisa tuning prompt tanpa deploy kode ulang.
-6.  **Advanced RAG Techniques**:
+5.  **Advanced RAG Techniques**:
     *   Untuk akurasi lebih tinggi, implementasikan:
         *   **Hybrid Search**: Kombinasi keyword search + vector search.
         *   **Re-ranking**: Mengurutkan ulang hasil pencarian vector agar yang paling relevan ada di atas.

@@ -1,8 +1,8 @@
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
 
-from app.config import QDRANT_URL, QDRANT_COLLECTION
-from app.logger import get_logger
+from app.core.config import QDRANT_URL, QDRANT_COLLECTION
+from app.core.logging import get_logger
 
 logger = get_logger(__name__)
 

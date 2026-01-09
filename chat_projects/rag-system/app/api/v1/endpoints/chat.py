@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from app.schemas import AskRequest, AskResponse
-from app.rag import ask
+from app.services.rag_service import ask
 
 router = APIRouter()
 

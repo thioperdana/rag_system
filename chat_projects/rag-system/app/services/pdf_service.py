@@ -5,8 +5,8 @@ from io import BytesIO
 from pypdf import PdfReader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from app.config import CHUNK_SIZE, CHUNK_OVERLAP
-from app.logger import get_logger
+from app.core.config import CHUNK_SIZE, CHUNK_OVERLAP
+from app.core.logging import get_logger
 
 logger = get_logger(__name__)
 

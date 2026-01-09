@@ -1,8 +1,8 @@
 from fastapi import APIRouter, UploadFile, File
-from app.logger import get_logger
-from app.qdrant_db import check_doc_exists, save_chunks
-from app.pdf_utils import get_file_hash, extract_text, create_chunks
-from app.rag import get_embeddings_batch
+from app.core.logging import get_logger
+from app.db.qdrant import check_doc_exists, save_chunks
+from app.services.pdf_service import get_file_hash, extract_text, create_chunks
+from app.services.rag_service import get_embeddings_batch
 
 router = APIRouter()
 logger = get_logger(__name__)
